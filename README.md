@@ -30,7 +30,7 @@ js/
 Scripts are plain (not ES modules) on purpose, so the app also opens by double-clicking `index.html`.
 Load order matters and is set in `index.html`.
 
-## Run it on your computer
+## Run it on your computer locally
 Double-click `index.html` to try it. For everything (offline mode, install), use a local server:
 
 ```
@@ -42,9 +42,7 @@ Then open http://localhost:8000
 ## Use it on your phone
 Phones only allow "install" and offline mode on **https**, so host it once (both options are free):
 
-**Netlify (quickest):** go to https://app.netlify.com/drop and drag the `expense-tracker` folder in. You get an https link.
-
-**GitHub Pages:** create a repository, upload the contents of this folder, then Settings -> Pages -> Deploy from branch (main, root).
+**Netlify:** expense-tracker475.netlify.app
 
 Then open the link on your phone:
 - **Android (Chrome):** menu -> Install app / Add to Home screen
