@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="description" content="A simple offline expense tracker for daily income and spending.">
+
+    <!-- Home-screen web app on phones -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Expenses">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <title>Expense Tracker</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="storage-warning" id="storage-warning" role="alert" hidden>
+            ⚠️ Your browser is blocking storage in this view, so changes will be lost when you refresh or close this page.
+            Open the app in a normal browser tab (for example http://localhost:8000) to keep your data.
+        </div>
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="app-title handwriting">💰 My Expenses</h1>
+            <p style="color: #64748b; font-weight: 600;">Pin your spending, track your goals</p>
+        </header>
+
+        <!-- Month navigation -->
+        <nav class="month-nav" aria-label="Choose month">
+            <button type="button" class="nav-btn" id="month-prev" aria-label="Previous month">&lsaquo;</button>
+            <span class="month-label handwriting" id="month-label" aria-live="polite"></span>
+            <button type="button" class="nav-btn" id="month-next" aria-label="Next month">&rsaquo;</button>
+            <button type="button" class="chip" id="month-current" aria-pressed="true">This month</button>
+            <button type="button" class="chip" id="month-all" aria-pressed="false">All time</button>
+        </nav>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-note balance" title="Income minus expenses. It can go negative if you spend more than you have logged as income.">
+                <div class="stat-label">Net</div>
+                <div class="stat-value" id="stat-balance">₹0.00</div>
+            </div>
+            <div class="stat-note income">
+                <div class="stat-label">Income</div>
+                <div class="stat-value" id="stat-income">₹0.00</div>
+            </div>
+            <div class="stat-note expense">
+                <div class="stat-label">Expenses</div>
+                <div class="stat-value" id="stat-expense">₹0.00</div>
+            </div>
+        </div>
+
+        <!-- Two-pane layout: form + summary on the left, transactions on the right -->
+        <div class="layout">
+        <div class="side">
+        <!-- Add Transaction Form -->
+        <div class="form-note">
+            <h2 class="form-title handwriting" id="form-title">📝 Add New Transaction</h2>
+            
+            <form id="transaction-form" novalidate>
+                <div class="form-grid">
+                    <div class="full-width">
+                        <div class="type-toggle" role="radiogroup" aria-label="Transaction type">
+                            <input type="radio" name="type" id="type-expense" value="expense" checked>
+                            <label for="type-expense" class="type-expense">&minus; Expense</label>
+                            <input type="radio" name="type" id="type-income" value="income">
+                            <label for="type-income" class="type-income">+ Income</label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="amount">Amount (₹) *</label>
+                        <input
+                            type="number"
+                            id="amount"
+                            name="amount"
+                            placeholder="0.00"
+                            step="0.01"
+                            min="0.01"
+                            inputmode="decimal"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label for="category">Category</label>
+                        <input
+                            type="text"
+                            id="category"
+                            name="category"
+                            list="category-options"
+                            maxlength="30"
+                            placeholder="Pick or type your own"
+                            autocomplete="off"
+                        >
+                        <datalist id="category-options"></datalist>
+                    </div>
+
+                    <div>
+                        <label for="date">Date</label>
+                        <input
+                            type="date"
+                            id="date"
+                            name="date"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="note">Note</label>
+                        <input
+                            type="text"
+                            id="note"
+                            name="note"
+                            maxlength="120"
+                            placeholder="Quick note..."
+                        >
+                    </div>
+
+                    <div class="full-width">
+                        <p id="form-error" class="form-error" role="alert" hidden></p>
+                        <button type="submit" class="add-button" id="add-btn">
+                            + Add to Board
+                        </button>
+                        <button type="button" class="cancel-button" id="cancel-edit-btn" hidden>Cancel edit</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Category breakdown -->
+        <section class="breakdown-note" aria-labelledby="breakdown-title">
+            <h2 class="form-title handwriting" id="breakdown-title">📊 Where it went</h2>
+            <div id="breakdown-list"></div>
+        </section>
+        </div>
+
+        <!-- Transactions (right pane) -->
+        <section class="list-pane" aria-labelledby="list-title">
+            <h2 class="section-header handwriting" id="list-title">📌 Pinned Transactions</h2>
+            <div class="filter-bar">
+                <input type="search" id="filter-search" placeholder="Search notes or categories" aria-label="Search transactions" autocomplete="off">
+                <select id="filter-category" aria-label="Filter by category"></select>
+                <select id="filter-type" aria-label="Filter by type">
+                    <option value="">Income &amp; expense</option>
+                    <option value="income">Income only</option>
+                    <option value="expense">Expenses only</option>
+                </select>
+                <button type="button" class="chip" id="filter-clear" hidden>Clear</button>
+            </div>
+            <div class="transactions-grid" id="transactions-grid">
+                <!-- Rendered by JS -->
+            </div>
+        </section>
+        </div>
+
+    </div>
+
+    <!-- Footer with backup options -->
+    <footer class="app-footer">
+        <div class="footer-inner">
+            <div class="footer-text">
+                <h2 class="footer-title handwriting" id="backup-title">💾 Backup</h2>
+                <p>Your data is stored only in this browser. Export a backup now and then.</p>
+            </div>
+            <div class="backup-actions">
+                <button type="button" class="chip" id="export-json">Export backup (JSON)</button>
+                <button type="button" class="chip" id="export-csv">Export CSV</button>
+                <button type="button" class="chip" id="import-btn">Import backup</button>
+                <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <p id="backup-msg" role="status"></p>
+        </div>
+        <p class="footer-credit">My Expense Tracker &middot; works offline &middot; your data stays on this device</p>
+    </footer>
+
+    <!-- Undo toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+        <span id="toast-text"></span>
+        <button type="button" id="toast-action"></button>
+    </div>
+
+    <script src="js/config.js" defer></script>
+    <script src="js/utils.js" defer></script>
+    <script src="js/state.js" defer></script>
+    <script src="js/storage.js" defer></script>
+    <script src="js/logic.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/app.js" defer></script>
+</body>
+</html>
