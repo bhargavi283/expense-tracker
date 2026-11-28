@@ -42,7 +42,7 @@ Then open http://localhost:8000
 ## Use it on your phone
 Phones only allow "install" and offline mode on **https**, so host it once (both options are free):
 
-**Netlify:** expense-tracker475.netlify.app
+**Netlify:** [expense-tracker475.netlify.app](https://expense-tracker475.netlify.app/)
 
 Then open the link on your phone:
 - **Android (Chrome):** menu -> Install app / Add to Home screen
